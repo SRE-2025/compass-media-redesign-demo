@@ -99,3 +99,22 @@ document.querySelectorAll('[data-service-finder]').forEach((finder) => {
 });
 
 document.querySelectorAll('[data-year]').forEach((el) => { el.textContent = new Date().getFullYear(); });
+
+const brandedIntro = document.querySelector('.v28-intro');
+if (brandedIntro) {
+  let alreadySeen = false;
+  try {
+    alreadySeen = sessionStorage.getItem('compass-intro-seen') === '1';
+  } catch {}
+  if (alreadySeen) {
+    brandedIntro.remove();
+  } else {
+    document.body.classList.add('intro-visible');
+    try { sessionStorage.setItem('compass-intro-seen', '1'); } catch {}
+    window.setTimeout(() => {
+      document.body.classList.add('intro-done');
+      document.body.classList.remove('intro-visible');
+      window.setTimeout(() => brandedIntro.remove(), 650);
+    }, 1250);
+  }
+}

@@ -40,25 +40,41 @@ function projectCard(item, es, assets, priority = false) {
 }
 
 export function renderEditionHome({ es, assets, shelf }) {
-  const lang = es ? 'es' : 'en';
-  return `<div class="ed-edition" lang="${lang}">
-    <section class="ed-wrap ed-mast" aria-labelledby="edition-title">
-      <div class="ed-title"><p class="ed-kicker">${es ? 'Conceptos independientes de campaña' : 'Independent campaign concepts'}</p>
-      <h1 id="edition-title">${es ? 'Edición <em>Austin.</em>' : 'The Austin <em>edit.</em>'}</h1></div>
-      <div class="ed-deck"><p>${es ? 'Compass Media es una agencia de Austin que diseña marcas y produce videos y campañas para redes. Esta edición imagina seis marcas conocidas en nuestra ciudad.' : 'Compass Media is an Austin agency for brand design, film and social campaigns. This edition imagines six familiar brands in our city.'}</p>
-      ${linkToIndex(es)}</div>
-    </section>${ticker(es)}
-    <section class="ed-wrap ed-feature" aria-label="${es ? 'Conceptos destacados' : 'Featured concepts'}">
-      <div class="ed-spread">${edition.slice(0,2).map((item, i) => projectCard(item, es, assets, i === 0)).join('')}</div>
+  const t = (en, spanish) => es ? spanish : en;
+  const featured = edition.filter(item => ['concept-gucci', 'concept-whole-foods'].includes(item.slug));
+  return `<div class="ed-edition agency-home">
+    <section class="agency-intro" aria-labelledby="agency-title">
+      <div class="agency-intro-copy">
+        <p class="agency-local">${t('Creative agency in Austin, Texas', 'Agencia creativa en Austin, Texas')}</p>
+        <h1 id="agency-title">${t('Your brand,<br><em>on camera.</em>', 'Tu marca,<br><em>en cámara.</em>')}</h1>
+        <p class="agency-lede">${t('From the shot list to your social feed, we produce the films, photography and ads for your next campaign.', 'Del guion de rodaje a tus redes, producimos los videos, las fotografías y los anuncios de tu próxima campaña.')}</p>
+        <a class="agency-cta" href="services.html">${t('Explore our services', 'Explora nuestros servicios')}<span aria-hidden="true">↗</span></a>
+      </div>
+      <figure class="agency-clip" data-agency-clip>
+        <video muted playsinline loop controls preload="none" poster="${assets}agency-opening.webp" aria-label="${t('Behind the camera with the Compass crew. Silent footage.', 'Detrás de la cámara con el equipo de Compass. Video sin sonido.')}"><source src="${assets}agency-opening.mp4" type="video/mp4"></video>
+        <button type="button" class="agency-clip-control" hidden data-play="${t('Play film', 'Reproducir')}" data-pause="${t('Pause film', 'Pausar')}"><span aria-hidden="true">▷</span><span data-control-text>${t('Play film', 'Reproducir')}</span></button>
+      </figure>
     </section>
+    <nav class="home-services ed-wrap" aria-label="${t('Agency services','Servicios de la agencia')}">
+      <a href="social-content.html">${t('Social media & content', 'Contenido y redes sociales')}<span aria-hidden="true">↗</span></a>
+      <a href="brand-web.html">${t('Brand identity & websites', 'Identidad y diseño web')}<span aria-hidden="true">↗</span></a>
+      <a href="ads-video.html">${t('Advertising & video', 'Publicidad y video')}<span aria-hidden="true">↗</span></a>
+    </nav>
     ${shelf}
+    <section class="home-concepts" aria-labelledby="concepts-title">
+      <header class="ed-wrap home-concept-head"><div><p class="agency-local">${t('Independent campaign concepts', 'Conceptos de campaña independientes')}</p>
+        <h2 id="concepts-title">${t('The Austin <em>edit.</em>', 'Edición <em>Austin.</em>')}</h2></div>
+        <div><p>${t('Six imagined campaigns for familiar brands, from a boutique invitation to a recipe for the produce aisle.', 'Seis campañas imaginadas para marcas conocidas, desde una invitación de boutique hasta una receta para la sección de verduras.')}</p>${linkToIndex(es)}</div>
+      </header>${ticker(es)}
+      <div class="ed-wrap ed-feature"><div class="ed-spread">${featured.map(item => projectCard(item, es, assets)).join('')}</div></div>
+    </section>
   </div>`;
 }
 
 export function renderEditionWork({ es, assets }) {
   return `<div class="ed-edition"><header class="ed-wrap ed-mast ed-work-mast">
     <div class="ed-title"><p class="ed-kicker">${es ? 'Portafolio de Compass Media' : 'Compass Media portfolio'}</p>
-    <h1>${es ? 'Seis <em>conceptos.</em>' : 'Six <em>concepts.</em>'}</h1></div>
+    <h1>${es ? 'Edición <em>Austin.</em>' : 'The Austin <em>edit.</em>'}</h1></div>
     <div class="ed-deck"><p>${es ? 'Seis propuestas independientes ambientadas en Austin. Abre una para explorar la pieza, desde la primera escena hasta el pedido en la ventanilla. Las marcas no encargaron estos proyectos.' : 'Six independent proposals set in Austin. Open one to explore the piece, from the first shot to the order window. These brands did not commission the projects.'}</p></div>
     </header><section class="ed-wrap ed-work-grid" aria-label="${es ? 'Portafolio de conceptos' : 'Concept portfolio'}">
     ${edition.map((item, i) => projectCard(item, es, assets, i === 0)).join('')}</section><div class="ed-wrap ed-work-film"><a class="ed-index-link" href="films.html">${es ? 'Ver los videos del estudio' : 'Watch films from the Compass studio'} <span aria-hidden="true">↗</span></a></div></div>`;

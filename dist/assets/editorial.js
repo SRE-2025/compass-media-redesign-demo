@@ -37,3 +37,31 @@ for (const film of films) {
     }
   });
 }
+
+
+// Scene times come from the studio spot embedded directly above the shot list.
+const sceneList = document.querySelector('[data-scene-list]');
+if (sceneList) {
+  const video = document.querySelector('.film-detail video');
+  let requestedTime = null;
+  function seekToRequestedScene() {
+    if (requestedTime !== null && video.readyState >= 1) {
+      video.currentTime = requestedTime;
+      requestedTime = null;
+    }
+  }
+  for (const cue of sceneList.querySelectorAll('[data-cue]')) {
+    cue.hidden = false;
+    cue.addEventListener('click', () => {
+      requestedTime = Number(cue.dataset.cue);
+      video.controls = true;
+      video.focus();
+      video.scrollIntoView({ block: 'center' });
+      // A cold-load player can reset an early seek when it starts decoding.
+      video.play().then(seekToRequestedScene).catch(() => {
+        if (video.readyState >= 1) seekToRequestedScene();
+        else video.addEventListener('loadedmetadata', seekToRequestedScene, { once: true });
+      });
+    });
+  }
+}

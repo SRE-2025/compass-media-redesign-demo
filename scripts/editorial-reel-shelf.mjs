@@ -3,10 +3,10 @@ function escape(value) {
 }
 
 export function renderReelShelf({ es, assets, reels, showIndex = true }) {
-  const heading = es ? 'Reels del estudio' : 'Studio reels';
+  const heading = es ? 'Desde el estudio.' : 'From the studio.';
   const clips = reels.map(([file, slug, label, description]) => {
     const landscape = file === 'studio-on-location';
-    const poster = escape(assets + file + (landscape ? '.webp' : '.jpg'));
+    const poster = escape(assets + file + (landscape || file === 'agency-opening-set' ? '.webp' : '.jpg'));
     const source = escape(assets + file + (file === 'reel-strategy' ? '.mp4?v=2' : '.mp4'));
     const title = escape(label);
     return `<li class="shelf-item">
@@ -24,8 +24,9 @@ export function renderReelShelf({ es, assets, reels, showIndex = true }) {
   return `<section id="studio-reels" class="studio-reel-shelf" aria-labelledby="shelf-heading" data-reel-shelf>
     <div class="shelf-inner">
       <div class="shelf-head">
-        <h2 id="shelf-heading">${heading}</h2>${showIndex ? `
-        <a class="shelf-portfolio" href="films.html">${es ? 'Ver todos los videos' : 'All studio films'}</a>` : ''}
+        <div class="shelf-intro"><h2 id="shelf-heading">${heading}</h2>
+        <p>${es ? 'Mira al equipo en pleno rodaje, un anuncio de Compass y el testimonio de una clienta.' : 'Go behind the camera, watch a finished social spot and meet a client in her own words.'}</p>${showIndex ? `
+        <a class="shelf-portfolio" href="films.html">${es ? 'Ver todos los videos' : 'All studio films'}</a>` : ''}</div>
         <div class="shelf-arrows" hidden>
           <button type="button" data-direction="-1" aria-controls="shelf-films" aria-label="${es ? 'Video anterior' : 'Previous reel'}"><span aria-hidden="true">←</span></button>
           <button type="button" data-direction="1" aria-controls="shelf-films" aria-label="${es ? 'Siguiente video' : 'Next reel'}"><span aria-hidden="true">→</span></button>

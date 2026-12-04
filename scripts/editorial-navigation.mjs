@@ -27,6 +27,9 @@ export function renderNavigation({ es, slug, active, contactPath, logo, toggle }
   return `<header class="compass-header">
     <div class="wrap compass-bar">
       <a class="wordmark compass-brand" href="index.html"${slug === 'index' ? ' aria-current="page"' : ''}>${logo}</a>
+      <nav class="agency-nav" aria-label="${t('Main navigation', 'Navegación principal')}"><ul>${list([
+        ['services', t('Services', 'Servicios')], ['films', t('Studio films', 'Videos del estudio')], ['about', t('Meet Compass', 'Conoce Compass')]
+      ])}</ul></nav>
       <a class="compass-inquire" href="${contactPath}"${slug === 'contact' ? ' aria-current="page"' : ''}>${t('Start a project', 'Inicia un proyecto')}</a>
       <div class="compass-switch">${toggle}</div>
       <details class="compass-disclosure">

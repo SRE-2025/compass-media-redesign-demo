@@ -44,11 +44,11 @@ function buildLanguage(es) {
 
     const showInvitation = active !== 'contact' && !['portfolio-selection', 'about', 'privacy-policy', 'cookie-policy'].includes(slug)
       && !projects.some((project) => project.slug === slug);
-    const shareAlt = t('Compass Media concept portfolio with a leather detail from the boutique study', 'Portafolio conceptual de Compass Media junto a un detalle de piel del estudio de boutique');
+    const shareAlt = slug === 'index' ? t('Compass Media’s production team on set', 'El equipo de producción de Compass Media en un rodaje') : t('Compass Media concept portfolio with a leather detail from the boutique study', 'Portafolio conceptual de Compass Media junto a un detalle de piel del estudio de boutique');
     const socialPreview = slug === 'portfolio-selection' ? '' : [
       ['og:type', 'website'], ['og:site_name', 'Compass Media'], ['og:locale', es ? 'es_US' : 'en_US'],
       ['og:title', title], ['og:description', description], ['og:url', t(english, spanish)],
-      ['og:image', site + 'assets/compass-concepts-share.jpg'], ['og:image:type', 'image/jpeg'],
+      ['og:image', site + (slug === 'index' ? 'assets/compass-crew-share.jpg' : 'assets/compass-concepts-share.jpg')], ['og:image:type', 'image/jpeg'],
       ['og:image:width', '1200'], ['og:image:height', '630'], ['og:image:alt', shareAlt]
     ].map(([property, value]) => '<meta property="' + property + '" content="' + escape(value) + '">').join('\n') +
       '\n<meta name="twitter:card" content="summary_large_image">\n';
@@ -63,11 +63,11 @@ function buildLanguage(es) {
       (slug === identityStudy.slug ? '<link rel="stylesheet" href="' + assets + 'specimen.css?v=1">' : '') +
       (slug === 'index' ? '<link rel="stylesheet" href="' + assets + 'reel-shelf.css?v=1"><script defer src="' + assets + 'reel-shelf.js?v=1"></script>' : '') +
       ((slug === 'work' || edition.some(item => item.slug === slug)) ? '<link rel="stylesheet" href="' + assets + 'concepts.css"><link rel="stylesheet" href="' + assets + 'additional.css">' : '') +
-      '<link rel="stylesheet" href="' + assets + 'edition.css">' +
+      '<link rel="stylesheet" href="' + assets + 'edition.css?v=2">' +
       (family ? '<link rel="stylesheet" href="' + assets + 'service-detail.css?v=1">' : '') +
-      (['services', 'contact', 'about'].includes(slug) ? '<link rel="stylesheet" href="' + assets + 'interiors.css">' : '') +
-      (slug === 'index' ? '<script defer src="' + assets + 'edition.js"></script>' : '') +
-      '<script defer src="' + assets + 'editorial.js?v=3"></script><script defer src="' + assets + 'navigation.js?v=1"></script>\n' +
+      (['services', 'contact', 'about'].includes(slug) ? '<link rel="stylesheet" href="' + assets + 'interiors.css?v=2">' : '') +
+      (slug === 'index' ? '<script defer src="' + assets + 'edition.js?v=2"></script>' : '') +
+      '<script defer src="' + assets + 'editorial.js?v=4"></script><script defer src="' + assets + 'navigation.js?v=1"></script>\n' +
       '</head><body>\n<a class="skip" href="#main">' + t('Skip to content', 'Ir al contenido') + '</a>\n' +
       renderNavigation({ es, slug, active, contactPath, logo: logo('compass-logo-ink.webp'), toggle }) + '\n<main id="main">' + body + '</main>\n' +
       '<footer class="signature"><div class="wrap">' +
@@ -75,6 +75,7 @@ function buildLanguage(es) {
       '<a class="button gold" href="' + contactPath + '">' + t('Talk to Sandra', 'Habla con Sandra') + '</a></div>' : '') +
       '<div class="footer-links"><a class="wordmark" href="index.html">' + logo('compass-logo.webp') + '</a>' +
       '<div><a href="mailto:sandra@compassmedia.io">sandra@compassmedia.io</a><a href="tel:+15129004053">512-900-4053</a></div>' +
+      '<div>' + link('work', t('Campaign concepts', 'Conceptos de campaña')) + link('notes', t('Campaign journal', 'Cuaderno de campañas')) + '</div>' +
       '<div><a href="' + social + '">Instagram</a><a href="https://www.facebook.com/compassmediadigital">Facebook</a></div></div>' +
       '<details class="footer-services"><summary>' + t('Browse our services', 'Explora nuestros servicios') + '</summary><ul>' +
       Object.entries(serviceNames).map(([page, names]) => '<li>' + link(page, escape(names[es ? 1 : 0])) + '</li>').join('') +
@@ -100,13 +101,14 @@ function buildLanguage(es) {
   }).join('') + '</div>';
 
   const reels = [
+    ['agency-opening-set', 'interview-setup', t('Framing the interview', 'El encuadre de la entrevista'), t('Follow the camera from a gimbal monitor to a seated interview in this silent behind-the-scenes clip.', 'La cámara pasa del monitor de un estabilizador al encuadre de una entrevista. Un fragmento de rodaje sin sonido.')],
     ['reel-strategy', 'video-strategy-advertising', t('The agency spot', 'El anuncio de Compass'), t('Compass introduces its advertising team in a vertical spot for social. The on-screen text is in English.', 'Compass presenta a su equipo de publicidad en un anuncio vertical para redes, con texto en inglés en pantalla.')],
     ['reel-marketing', 'video-marketing-insights', t('In her own words', 'En sus propias palabras'), t('A client describes her experience working with Compass. The on-screen text is in English.', 'Una clienta cuenta cómo ha sido trabajar con Compass. El video lleva texto en inglés en pantalla.')],
-    ['ident', 'studio-ident', t('Compass in motion', 'Compass en movimiento'), t('The studio’s navy and gold identity in motion.', 'La identidad azul marino y dorada del estudio, en movimiento.')],
-    ['studio-on-location', 'on-location', t('On location', 'En rodaje'), t('A camera, a tripod and a softbox on location with the Compass crew. A silent excerpt from the November shoot.', 'Cámara, trípode y caja de luz durante un rodaje del equipo de Compass. Fragmento sin sonido de la sesión de noviembre.')]
+
+    ['studio-on-location', 'on-location', t('On location', 'En rodaje'), t('A camera, tripod and softbox on location with the Compass crew. A silent excerpt from the shoot.', 'Cámara, trípode y caja de luz en un rodaje del equipo de Compass. El fragmento no tiene sonido.')]
   ];
 
-  save('index', t('Compass Media | The Austin Edit', 'Compass Media | Edición Austin'), description,
+  save('index', t('Compass Media | Austin Creative Agency for Social, Film and Brand Design', 'Compass Media | Agencia creativa de redes, video y diseño en Austin'), description,
     renderEditionHome({ es, assets, shelf: renderReelShelf({ es, assets, reels }) }));
 
   save('notes', notesTitle + ' | Compass Media', notesIntro[language],
@@ -131,7 +133,7 @@ function buildLanguage(es) {
   }
 
   const film = (file, label) => '<video controls playsinline preload="none" aria-label="' + escape(label) + '" poster="' + assets + file +
-    (file === 'studio-on-location' ? '.webp' : '.jpg') + '"><source src="' + assets + file + (file === 'reel-strategy' ? '.mp4?v=2' : '.mp4') + '" type="video/mp4"></video>';
+    (['studio-on-location', 'agency-opening-set'].includes(file) ? '.webp' : '.jpg') + '"><source src="' + assets + file + (file === 'reel-strategy' ? '.mp4?v=2' : '.mp4') + '" type="video/mp4"></video>';
 
   save('work', t('The Concept Portfolio | Compass Media', 'Portafolio de conceptos | Compass Media'),
     t('Explore six independent campaign concepts set in Austin, from fashion and food to retail film.',
@@ -145,29 +147,42 @@ function buildLanguage(es) {
       render({ concept, es, assets }) + conceptNext(concept, es), 'work');
   }
 
-  const locationFilm = reels.find(([file]) => file === 'studio-on-location');
+  const agencySpot = reels.find(([file]) => file === 'reel-strategy');
   save('films', t('Studio Films | Compass Media', 'Videos del estudio | Compass Media'),
-    t('Watch footage from a Compass shoot in Austin and discover three short studio films.', 'Mira un rodaje de Compass en Austin y explora tres videos cortos del estudio.'),
-    '<section class="ed-wrap ed-screen"><header class="ed-mast"><div class="ed-title"><p class="ed-kicker">' +
+    t('Go on set with the Compass crew and watch its published social videos.', 'Acompaña al equipo de Compass en un rodaje y mira sus videos para redes.'),
+    '<section class="ed-wrap screening-room"><header class="screening-cover"><div class="screening-copy"><p class="agency-local">' +
       t('Compass Media production', 'Producción de Compass Media') + '</p><h1>' +
-      t('Studio <em>films.</em>', 'Videos del <em>estudio.</em>') + '</h1></div><div class="ed-deck"><p>' +
-      t('A look behind the camera on a Compass shoot, followed by three of our short films for the screen you hold in your hand.',
-        'Un vistazo detrás de la cámara en un rodaje de Compass y tres videos cortos pensados para la pantalla de tu teléfono.') +
-      '</p></div></header><figure class="ed-screen-feature">' + film(locationFilm[0], locationFilm[2]) +
-      '<figcaption>' + link(locationFilm[1], locationFilm[2], 'line-link') + '<span>' + t('Silent location footage', 'Rodaje sin sonido') +
-      '</span></figcaption></figure><ul class="ed-screen-list">' +
-      reels.filter(clip => clip !== locationFilm).map(([, slug, label, summary]) =>
+      t('Studio <em>films.</em>', 'Videos del <em>estudio.</em>') + '</h1><p class="lead">' +
+      t('On set, on camera and in the feed. Watch the short films our team shares on Instagram and see how a shot looks from behind the camera.',
+        'En el set, frente a la cámara y en tus redes. Mira los videos que publicamos en Instagram y descubre cómo se prepara una toma.') +
+      '</p></div><figure class="screening-still">' +
+      photo('compass-script-gimbal.webp', t('A producer with a printed script beside a camera operator using a gimbal.', 'Una productora con un guion impreso junto a un operador de cámara con estabilizador.'), true) +
+      '<figcaption>' + t('The Compass production team', 'El equipo de producción de Compass') + '</figcaption></figure></header>' +
+      '<ul class="ed-screen-list">' + [agencySpot, ...reels.filter(clip => clip !== agencySpot)].map(([, slug, label, summary]) =>
         '<li><a href="' + slug + '.html"><h2>' + escape(label) + '</h2><p>' + escape(summary) +
         '</p><span aria-hidden="true">↗</span></a></li>').join('') + '</ul></section>');
 
-  for (const [file, slug, label, summary] of reels) {
+  const draftIdent = ['ident', 'studio-ident', t('Compass motion study', 'Estudio de animación de Compass'),
+    t('A motion study of the navy and gold Compass identity, created for this website draft.', 'Una animación de la identidad azul marino y dorada de Compass, creada para este borrador del sitio.')];
+  for (const [file, slug, label, summary] of [...reels, draftIdent]) {
     const text = filmText[file];
     const reading = text ? '<details class="film-reading"><summary>' +
       t('Read the on-screen text', 'Leer el texto en español') + '</summary><p>' + escape(text[language]) + '</p></details>' +
       '<a class="line-link film-original" href="' + text.source + '">' + t('Original reel on Instagram', 'Video original en Instagram') + '</a>' : '';
+    const sceneList = file === 'reel-strategy' ? '<section class="ed-wrap film-breakdown" data-scene-list><div><p class="agency-local">' +
+      t('Published by Compass Media', 'Publicado por Compass Media') + '</p><h2>' + t('Inside the edit', 'El montaje') + '</h2><p>' +
+      t('This vertical excerpt runs just under fourteen seconds. The two presenters trade questions before introducing the team.', 'Este fragmento vertical dura poco menos de catorce segundos. Las dos presentadoras se turnan para plantear preguntas antes de presentar al equipo.') +
+      '</p></div><ol>' +
+      [[0, t('The opening question', 'La primera pregunta'), t('A presenter looks straight into the camera. Large lettering picks out the words “business management.”', 'Una presentadora mira directamente a cámara. La tipografía destaca la frase «gestión del negocio».')],
+       [6, t('The ad budget', 'El presupuesto'), t('A cut to the second presenter brings the question back to the cost of advertising.', 'El corte a la segunda presentadora centra la pregunta en el costo de la publicidad.')],
+       [10, t('The team’s answer', 'La respuesta del equipo'), t('Compass shifts from the business owner’s questions to a direct introduction.', 'Compass pasa de las preguntas de sus clientes a la presentación del equipo.')]]
+      .map(([time, name, explanation]) => '<li><div><span class="film-timestamp">0:' + String(time).padStart(2, '0') + '</span><h3>' + name +
+        '</h3></div><p>' + explanation + '</p><button type="button" hidden data-cue="' + time + '" aria-label="' +
+        t('Play scene', 'Reproducir escena') + ' · ' + name + '">' + t('Play scene', 'Ver escena') + '</button></li>').join('') +
+      '</ol></section>' : '';
     save(slug, label + ' | Compass Media', summary,
       '<article class="wrap film-detail' + (file === 'studio-on-location' ? ' wide-film' : '') + '"><div>' + link('films', t('All studio films', 'Todos los videos'), 'line-link') +
-      '<h1>' + escape(label) + '</h1><p class="lead">' + summary + '</p>' + reading + '</div>' + film(file, label) + '</article>', 'films');
+      '<h1>' + escape(label) + '</h1><p class="lead">' + summary + '</p>' + reading + '</div>' + film(file, label) + '</article>' + sceneList, 'films');
   }
 
   for (const [index, p] of projects.entries()) {

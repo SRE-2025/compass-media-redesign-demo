@@ -75,3 +75,48 @@ if (strip) {
   viewport.addEventListener('focusout', () => queueMicrotask(updateMotion));
   document.addEventListener('visibilitychange', updateMotion);
 }
+
+// The silent opening uses the filmed poster until playback is available or requested.
+const stage = document.querySelector('[data-agency-clip]');
+if (stage) {
+  const video = stage.querySelector('video');
+  const button = stage.querySelector('button');
+  const label = button.querySelector('[data-control-text]');
+  const symbol = button.querySelector('[aria-hidden]');
+  const preference = matchMedia('(prefers-reduced-motion: reduce)');
+  let allowPlayback = !preference.matches && !navigator.connection?.saveData;
+  let onScreen = false;
+  function updateButton() {
+    label.textContent = video.paused ? button.dataset.play : button.dataset.pause;
+    symbol.textContent = video.paused ? '▷' : 'Ⅱ';
+  }
+  function syncPlayback() {
+    if (!onScreen || document.hidden || !allowPlayback) video.pause();
+    else if (![...document.querySelectorAll('.shelf-frame video')].some(clip => !clip.paused)) {
+      video.play().catch(updateButton);
+    }
+  }
+  video.controls = false;
+  button.hidden = false;
+  button.addEventListener('click', () => {
+    allowPlayback = video.paused;
+    if (allowPlayback) video.play().catch(updateButton);
+    else video.pause();
+  });
+  video.addEventListener('play', updateButton);
+  video.addEventListener('pause', updateButton);
+  preference.addEventListener('change', () => {
+    allowPlayback = !preference.matches && !navigator.connection?.saveData;
+    syncPlayback();
+  });
+  for (const reel of document.querySelectorAll('.shelf-frame video')) {
+    reel.addEventListener('play', () => { allowPlayback = false; video.pause(); });
+  }
+  document.addEventListener('visibilitychange', syncPlayback);
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(([entry]) => {
+      onScreen = entry.isIntersecting && entry.intersectionRatio >= .2;
+      syncPlayback();
+    }, {threshold: [0, .2]}).observe(stage);
+  }
+}

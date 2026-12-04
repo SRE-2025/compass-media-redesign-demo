@@ -36,6 +36,8 @@ function buildLanguage(es) {
       t('Creative Growth Agency', 'Agencia de crecimiento creativo') + '</span>';
     const links = nav.map(([page, label]) => '<a href="' + page + '.html"' +
       (page === active ? ' aria-current="' + (page === slug ? 'page' : 'location') + '"' : '') + '>' + label + '</a>').join('');
+    const showInvitation = active !== 'contact' && !['portfolio-selection', 'about', 'privacy-policy', 'cookie-policy'].includes(slug)
+      && !projects.some((project) => project.slug === slug);
     const shareAlt = t('Compass Media wordmark beneath a glass prism in golden light', 'Logotipo de Compass Media bajo un prisma de cristal iluminado en dorado');
     const socialPreview = slug === 'portfolio-selection' ? '' : [
       ['og:type', 'website'], ['og:site_name', 'Compass Media'], ['og:locale', es ? 'es_US' : 'en_US'],
@@ -50,14 +52,15 @@ function buildLanguage(es) {
       socialPreview + '<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#0b1642">\n' +
       '<link rel="icon" href="' + assets + 'compass-icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="' + assets + 'apple-touch-icon.png">\n' +
       '<link rel="canonical" href="' + t(english, spanish) + '"><link rel="alternate" hreflang="en" href="' + english + '"><link rel="alternate" hreflang="es" href="' + spanish + '">\n' +
-      '<link rel="preload" as="font" type="font/woff2" crossorigin href="' + assets + 'type/instrument.woff2"><link rel="stylesheet" href="' + assets + 'editorial.css?v=3"><script defer src="' + assets + 'editorial.js?v=1"></script>\n' +
+      '<link rel="preload" as="font" type="font/woff2" crossorigin href="' + assets + 'type/jost-latin.woff2"><link rel="preload" as="font" type="font/woff2" crossorigin href="' + assets + 'type/figtree-latin.woff2">\n' +
+      '<link rel="stylesheet" href="' + assets + 'editorial.css?v=4"><script defer src="' + assets + 'editorial.js?v=1"></script>\n' +
       '</head><body>\n<a class="skip" href="#main">' + t('Skip to content', 'Ir al contenido') + '</a>\n' +
       '<header class="masthead"><div class="wrap masthead-inner"><a class="wordmark" href="index.html">' + logo + '</a>' +
       '<nav class="primary" aria-label="' + t('Primary', 'Principal') + '">' + links + '</nav>' +
       toggle + '</div></header>\n<main id="main">' + body + '</main>\n' +
       '<footer class="signature"><div class="wrap">' +
-      (active === 'contact' || slug === 'portfolio-selection' ? '' : '<div class="footer-call"><h2>' + t('What’s next for <em>your brand?</em>', '¿Qué sigue para <em>tu marca?</em>') + '</h2>' +
-      '<a class="button gold" href="' + contactPath + '">' + t('Let’s talk', 'Hablemos') + '</a></div>') +
+      (showInvitation ? '<div class="footer-call"><h2>' + t('What’s next for your brand?', '¿Qué sigue para tu marca?') + '</h2>' +
+      '<a class="button gold" href="' + contactPath + '">' + t('Let’s talk', 'Hablemos') + '</a></div>' : '') +
       '<div class="footer-links"><a class="wordmark" href="index.html">' + logo + '</a>' +
       '<div><a href="mailto:sandra@compassmedia.io">sandra@compassmedia.io</a><a href="tel:+15129004053">512-900-4053</a></div>' +
       '<div><a href="' + social + '">Instagram</a><a href="https://www.facebook.com/compassmediadigital">Facebook</a></div></div>' +
@@ -71,8 +74,8 @@ function buildLanguage(es) {
   const selected = (items, level, className = '') => '<div class="project-grid ' + className + '">' + items.map((p) => {
     const copy = p[language];
     return '<article class="project"><a href="' + p.slug + '.html">' + picture(p.cover, copy.alt) +
-      '<div class="project-caption"><span class="project-label">' + escape(copy.category) + '</span><h' + level + '>' +
-      escape(copy.name) + '</h' + level + '></div></a></article>';
+      '<div class="project-caption"><h' + level + '>' + escape(copy.name) + '</h' + level + '>' +
+      '<span class="project-label">' + escape(copy.category) + '</span></div></a></article>';
   }).join('') + '</div>';
 
   const serviceRows = (expanded = false) => {
@@ -91,16 +94,16 @@ function buildLanguage(es) {
   const featureImage = featured.feature?.image || featured.cover;
   const featureAlt = featured.feature?.[language] || featureCopy.alt;
   save('index', t('Compass Media | Brand Design & Campaigns in Austin', 'Compass Media | Diseño de marca y campañas en Austin'), description,
-    '<section class="wrap opening"><div class="opening-copy"><p class="eyebrow">' +
-    t('Austin, Texas · Creative agency', 'Austin, Texas · Agencia creativa') + '</p><h1>' +
-    t('Worth a<br><em>second look.</em>', 'Una marca<br><em>que se recuerda.</em>') + '</h1><p class="lead">' +
+    '<section class="wrap opening"><div class="opening-copy"><div class="opening-title"><p class="eyebrow">' +
+    t('Creative agency in Austin, Texas', 'Agencia creativa en Austin, Texas') + '</p><h1>' +
+    t('Worth a second look.', 'Una marca que se recuerda.') + '</h1></div><div class="opening-intro"><p class="lead">' +
     t('We shape how your brand shows up, from the film that catches someone’s eye to the website where they decide to buy.',
       'Damos forma a tu marca, desde el video que despierta interés hasta el sitio donde tus clientes deciden comprar.') +
-    '</p><div class="opening-actions">' + link('contact', t('Start a project', 'Hablemos de tu proyecto'), 'button') +
-    link('work', t('Explore the work', 'Ver el portafolio'), 'line-link') + '</div></div>' +
+    '</p><div class="opening-actions">' + link('contact', t('Start a project', 'Iniciar un proyecto'), 'button') +
+    link('work', t('Explore the work', 'Ver el portafolio'), 'line-link') + '</div></div></div>' +
     '<a class="opening-photo" href="' + featured.slug + '.html">' + picture(featureImage, featureAlt, true) +
-    '<div class="feature-caption"><span>' + t('Featured concept', 'Concepto destacado') + '</span><strong>' +
-    escape(featureCopy.name) + '</strong></div></a></section>' +
+    '<div class="feature-caption"><strong>' + escape(featureCopy.name) + '</strong><span>' +
+    t('Featured concept', 'Concepto destacado') + '</span></div></a></section>' +
     '<section class="work-section"><div class="wrap studio-selections"><div class="selection-heading"><h2>' +
     t('Studio studies', 'Estudios creativos') + '</h2><p>' +
     t('Original concepts in product storytelling and visual identity.', 'Conceptos originales de narrativa de producto e identidad visual.') + '</p>' +

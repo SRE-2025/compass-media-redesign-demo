@@ -49,7 +49,7 @@ export function writePortfolioWorksheet({ es, assets, save }) {
     <div class="selection-fields">${copy.fields.map((field) => fieldMarkup(field, index)).join('')}</div>
   </details>`).join('');
   save('portfolio-selection', `${copy.title} | Compass Media`, copy.intro,
-    `<link rel="stylesheet" href="${assets}worksheet.css?v=1">
+    `<link rel="stylesheet" href="${assets}worksheet.css?v=2">
     <section class="wrap selection" data-worksheet>
       <header class="selection-intro"><h1>${copy.title}</h1><p class="lead">${copy.intro}</p></header>
       <div class="selection-list">${projects}</div>

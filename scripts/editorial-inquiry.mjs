@@ -3,7 +3,7 @@ const address = 'sandra@compassmedia.io';
 const messages = {
   en: {
     kicker: 'New business',
-    title: 'Tell us about <em>your project.</em>',
+    title: 'Tell us about your project.',
     welcome: 'A sketch, a launch date, or a brief in progress is enough to start a conversation.',
     phone: 'Phone', email: 'Email', studio: 'Studio', heading: 'Your project brief',
     label: 'Area of interest (optional)', general: 'General inquiry',
@@ -24,7 +24,7 @@ const messages = {
   },
   es: {
     kicker: 'Nuevos proyectos',
-    title: 'Hablemos de <em>tu proyecto.</em>',
+    title: 'Hablemos de tu proyecto.',
     welcome: 'Un boceto, una fecha de lanzamiento o una idea en desarrollo bastan para empezar la conversación.',
     phone: 'Teléfono', email: 'Correo electrónico', studio: 'Estudio', heading: 'Tu proyecto',
     label: 'Servicio de interés (opcional)', general: 'Consulta general',

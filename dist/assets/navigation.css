@@ -1,0 +1,49 @@
+.compass-header { background: var(--ink, #0b1642); color: var(--paper, #fbfaf7); }
+.compass-bar { position: relative; display: grid; grid-template-columns: minmax(0,1fr) auto auto auto; grid-template-areas: "brand inquiry switch menu"; gap: clamp(.8rem,2.4vw,2rem); align-items: center; min-height: 5.5rem; border-bottom: 1px solid #ffffff29; }
+.compass-brand { grid-area: brand; }
+.compass-inquire { grid-area: inquiry; display: inline-flex; justify-content: center; align-items: center; min-height: 44px; padding: .5rem 1.15rem; border: 1px solid transparent; border-radius: 2px; background: var(--paper); color: var(--ink); text-decoration: none; font-size: .96rem; font-weight: 650; }
+.compass-inquire:hover, .compass-inquire:focus-visible { background: var(--gold); }
+.compass-switch { grid-area: switch; justify-self: end; }
+.compass-switch .language { color: #dedfea; font-size: .9rem; font-weight: 500; }
+.compass-switch .language:hover { color: var(--gold); }
+.compass-disclosure { grid-area: menu; }
+.compass-mobile-inquiry { display: none; }
+.compass-disclosure summary { display: flex; align-items: center; justify-content: end; min-height: 44px; gap: .6rem; cursor: pointer; font-weight: 550; font-size: 1rem; list-style: none; }
+.compass-disclosure summary::-webkit-details-marker { display: none; }
+.compass-disclosure summary:hover { color: var(--gold); }
+.compass-close-label, .compass-disclosure[open] .compass-menu-label { display: none; }
+.compass-disclosure[open] .compass-close-label { display: inline; }
+.compass-menu-icon { position: relative; width: 1.35rem; height: 1rem; }
+.compass-menu-icon::before, .compass-menu-icon::after { content: ""; position: absolute; left: 0; top: calc(50% - .5px); width: 100%; height: 1.5px; background: currentColor; transform: translateY(-3px); }
+.compass-menu-icon::after { transform: translateY(3px); }
+.compass-disclosure[open] .compass-menu-icon::before { transform: rotate(45deg); }
+.compass-disclosure[open] .compass-menu-icon::after { transform: rotate(-45deg); }
+.compass-header :focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+.compass-panel { position: absolute; z-index: 20; top: 100%; right: 0; width: min(100%,40rem); max-height: 78vh; max-height: 78dvh; overflow-y: auto; overscroll-behavior: contain; background: var(--paper); color: var(--ink); border: 1px solid var(--line); border-top: 2px solid var(--gold); box-shadow: 0 .7rem 2.5rem #0b164221; padding: clamp(1.3rem,3vw,2.5rem); display: grid; grid-template-columns: minmax(0,1.2fr) minmax(0,1fr); column-gap: clamp(1.1rem,3vw,2.5rem); }
+.compass-disclosure:not([open]) .compass-panel { display: none; }
+.compass-panel :focus-visible { outline-color: var(--ink); outline-offset: 2px; }
+.compass-menu-group > p { color: var(--quiet); font-size: .875rem; margin: 0 0 .65rem; }
+.compass-panel ul { margin: 0; padding: 0; list-style: none; }
+.compass-panel li a { display: flex; align-items: center; width: fit-content; min-height: 44px; text-decoration: none; }
+.compass-panel li a:hover, .compass-panel li a:focus-visible, .compass-panel li a[aria-current] { text-decoration: underline; text-decoration-color: #986c0c; text-decoration-thickness: 1.5px; text-underline-offset: .2em; }
+.compass-main-links a { font: 500 clamp(1.45rem,2.6vw,2rem)/1.12 var(--display); letter-spacing: -.035em; }
+.compass-studio-links a { font-size: 1rem; font-weight: 500; line-height: 1.25; }
+@media (max-width: 620px) {
+  .compass-bar { min-height: 4.6rem; gap: .75rem; }
+  .compass-brand img { width: 115px; }
+  .compass-inquire { padding-inline: .75rem; font-size: .9rem; }
+  .compass-disclosure summary { gap: .4rem; }
+}
+@media (max-width: 470px) {
+  .compass-bar { grid-template-columns: minmax(0,1fr) auto auto; grid-template-areas: "brand switch menu"; gap: 1.05rem; padding-block: .45rem; }
+  .compass-brand { max-width: 100%; }
+  .compass-brand img { width: min(118px,100%); }
+  .compass-brand .brand-line { font-size: .69rem; line-height: 1.2; }
+  .compass-inquire { display: none; }
+  .compass-mobile-inquiry { display: inline-flex; min-height: 44px; padding: .6rem 1rem; justify-content: center; align-items: center; font-weight: 600; text-decoration: none; background: var(--ink); color: var(--paper); }
+  .compass-switch { justify-self: start; }
+  .compass-switch .language, .compass-disclosure summary { font-size: .9375rem; }
+  .compass-panel { grid-template-columns: minmax(0,1fr); row-gap: .8rem; }
+  .compass-menu-group + .compass-menu-group { border-top: 1px solid var(--line); padding-top: .75rem; }
+  .compass-menu-group > p { margin-bottom: .18rem; }
+}

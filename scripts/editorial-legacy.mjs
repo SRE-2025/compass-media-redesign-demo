@@ -137,16 +137,38 @@ export function writeLegacyPages({ es, root, site, save, heading, link }) {
   const t = (english, spanish) => es ? spanish : english;
   const back = link('services', t('All services', 'Todos los servicios'), 'line-link');
 
-  const details = (headingText, rows) =>
-    '<section class="wrap split-section"><h2>' + headingText + '</h2><div class="service-list">' +
+  const examples = {
+    'brand-web': [
+      'study-brand-identity',
+      t('Explore how one visual choice carries from paper to screen in our interactive identity concept.',
+        'Explora cómo una decisión visual pasa del papel a la pantalla en nuestro concepto interactivo de identidad.'),
+      t('Explore One Sheet', 'Explorar Una hoja')
+    ],
+    'social-content': [
+      'video-marketing-insights',
+        t('A customer can describe the experience in words a brand would never choose for itself. See how Compass filmed one client’s account for social.',
+          'Una clienta puede explicar su experiencia con palabras que la propia marca nunca elegiría. Así se ve su testimonio en redes.'),
+        t('Watch the client testimonial', 'Ver el testimonio')
+    ],
+    'ads-video': [
+      'video-strategy-advertising',
+        t('See how the studio introduces its advertising services in a short vertical spot.',
+          'Mira cómo el estudio presenta sus servicios publicitarios en un anuncio vertical breve.'),
+        t('Watch the studio spot', 'Ver el anuncio del estudio')
+    ]
+  };
+  const details = (headingText, rows, example = '') =>
+    '<section class="wrap split-section"><div><h2>' + headingText + '</h2>' + example + '</div><div class="service-list">' +
     rows.map(([title, text]) => '<article><h3>' + title + '</h3><p>' + text + '</p></article>').join('') +
     '</div></section>';
 
   for (const service of services) {
     const [name, description, slugs] = service[lang];
     const rows = slugs.map((slug) => [link(slug, serviceNames[slug][es ? 1 : 0]), capabilities[slug][lang][0]]);
+    const [page, context, label] = examples[service.slug];
+    const example = '<aside class="service-example"><p>' + context + '</p>' + link(page, label, 'line-link') + '</aside>';
     save(service.slug, name + ' | Compass Media', description,
-      heading(name, description, back) + details(t('Our services', 'Nuestros servicios'), rows), 'services');
+      heading(name, description, back) + details(t('Our services', 'Nuestros servicios'), rows, example), 'services');
 
     for (const slug of slugs) {
       const title = serviceNames[slug][es ? 1 : 0];

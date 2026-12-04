@@ -6,13 +6,14 @@ export function renderNavigation({ es, slug, active, contactPath, logo, toggle }
   const serviceLinks = [
     ['social-content', t('Social & content', 'Redes y contenido')],
     ['brand-web', t('Brand & web', 'Marca y web')],
-    ['ads-video', t('Campaigns', 'Campañas')]
+    ['ads-video', t('Campaigns', 'Campañas')],
+    ['services', t('All services', 'Todos los servicios')]
   ];
   const studioLinks = [
-    ['work', t('Portfolio', 'Portafolio')],
+    ['work', t('Concept portfolio', 'Portafolio de conceptos')],
+    ['films', t('Studio films', 'Videos del estudio')],
     ['about', t('Meet Compass', 'Conoce Compass')],
-    ['notes', t('Marketing perspectives', 'Ideas de marketing')],
-    ['services', t('All services', 'Todos los servicios')]
+    ['notes', t('Campaign journal', 'Cuaderno de campañas')]
   ];
   const family = services.find((service) => service.slug === slug || service[language][2].includes(slug));
   const section = family?.slug || active;
@@ -31,8 +32,8 @@ export function renderNavigation({ es, slug, active, contactPath, logo, toggle }
       <details class="compass-disclosure">
         <summary aria-controls="compass-navigation"><span class="compass-menu-label">${t('Menu', 'Menú')}</span><span class="compass-close-label">${t('Close', 'Cerrar')}</span><span class="compass-menu-icon" aria-hidden="true"></span></summary>
         <nav class="compass-panel" id="compass-navigation" aria-label="${t('Site navigation', 'Navegación del sitio')}">
-          <div class="compass-menu-group"><p>${t('Services', 'Servicios')}</p><ul class="compass-main-links">${list(serviceLinks)}</ul></div>
-          <div class="compass-menu-group"><p>${t('Explore', 'Explora')}</p><ul class="compass-studio-links">${list(studioLinks)}</ul></div>
+          <div class="compass-menu-group"><p>${t('Explore Compass', 'Explora Compass')}</p><ul class="compass-main-links">${list(studioLinks)}</ul></div>
+          <div class="compass-menu-group"><p>${t('Services', 'Servicios')}</p><ul class="compass-studio-links">${list(serviceLinks)}</ul></div>
           <a class="compass-mobile-inquiry" href="${contactPath}"${slug === 'contact' ? ' aria-current="page"' : ''}>${t('Start a project', 'Inicia un proyecto')}</a>
         </nav>
       </details>

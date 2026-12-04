@@ -1,0 +1,52 @@
+.service-detail-layout {
+  grid-template-rows: auto 1fr;
+  align-items: start;
+  row-gap: 1.8rem;
+}
+
+.service-detail-layout > h2 {
+  max-width: 18ch;
+}
+
+.service-detail-layout .service-list {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  min-width: 0;
+}
+
+.service-detail-layout .service-example {
+  grid-column: 1;
+  grid-row: 2;
+  max-width: 38ch;
+  margin: 0;
+  padding-inline-start: 1rem;
+  border-inline-start: 2px solid #bb9852;
+}
+
+.service-detail-layout .service-example h3 {
+  margin-bottom: .35rem;
+  font: 650 .93rem/1.4 var(--sans);
+  color: var(--ink);
+}
+
+.service-detail-layout .service-example .line-link {
+  margin-top: .7rem;
+}
+
+@media (max-width: 760px) {
+  .service-detail-layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+    row-gap: 1.2rem;
+  }
+
+  .service-detail-layout .service-list,
+  .service-detail-layout .service-example {
+    grid-column: 1;
+    grid-row: auto;
+  }
+
+  .service-detail-layout .service-example {
+    margin-top: .45rem;
+  }
+}

@@ -2,14 +2,16 @@ import { writeFileSync } from 'node:fs';
 import { projects, services, serviceNames } from './editorial-content.mjs';
 import { writeLegacyPages, refreshPreviewSitemap } from './editorial-legacy.mjs';
 import { writePortfolioWorksheet } from './editorial-worksheet.mjs';
-import { renderInquiry } from './editorial-inquiry.mjs';
 import { renderNavigation } from './editorial-navigation.mjs';
 import { renderReelShelf } from './editorial-reel-shelf.mjs';
-import { renderStudio, renderServiceQuote } from './editorial-studio.mjs';
 import { brandNotes, notesIntro } from './editorial-notes.mjs';
-import { renderArchive } from './editorial-archive.mjs';
 import { filmText } from './editorial-film-text.mjs';
-import { renderSpecimen, renderSpecimenCover } from './editorial-specimen.mjs';
+import { renderSpecimen } from './editorial-specimen.mjs';
+
+import { edition, renderEditionHome, renderEditionWork, conceptNext } from './editorial-edition.mjs';
+import { renderConcept } from './editorial-concepts.mjs';
+import { additionalConcepts, renderAdditional } from './editorial-additional.mjs';
+import { renderInterior } from './editorial-interiors.mjs';
 
 const dist = new URL('../dist/', import.meta.url);
 const site = 'https://sre-2025.github.io/compass-media-redesign-demo/';
@@ -37,36 +39,41 @@ function buildLanguage(es) {
     const family = active === 'services' && services.find((service) => service.slug === slug || service[language][2].includes(slug));
     const inquiryService = family?.slug || projects.find((project) => project.slug === slug)?.serviceSlug;
     const contactPath = inquiryService ? 'contact.html?service=' + inquiryService : 'contact.html';
-    const logo = '<img src="' + assets + 'compass-logo.webp" alt="Compass Media" width="154" height="33"><span class="brand-line">' +
+    const logo = (file) => '<img src="' + assets + file + '" alt="Compass Media" width="154" height="33"><span class="brand-line">' +
       t('Creative Growth Agency', 'Agencia de crecimiento creativo') + '</span>';
 
     const showInvitation = active !== 'contact' && !['portfolio-selection', 'about', 'privacy-policy', 'cookie-policy'].includes(slug)
       && !projects.some((project) => project.slug === slug);
-    const shareAlt = t('Compass Media wordmark beside a photograph of the crew reviewing a shot', 'Logotipo de Compass Media junto a una foto del equipo revisando una toma');
+    const shareAlt = t('Compass Media concept portfolio with a leather detail from the boutique study', 'Portafolio conceptual de Compass Media junto a un detalle de piel del estudio de boutique');
     const socialPreview = slug === 'portfolio-selection' ? '' : [
       ['og:type', 'website'], ['og:site_name', 'Compass Media'], ['og:locale', es ? 'es_US' : 'en_US'],
       ['og:title', title], ['og:description', description], ['og:url', t(english, spanish)],
-      ['og:image', site + 'assets/compass-crew-share.jpg'], ['og:image:type', 'image/jpeg'],
+      ['og:image', site + 'assets/compass-concepts-share.jpg'], ['og:image:type', 'image/jpeg'],
       ['og:image:width', '1200'], ['og:image:height', '630'], ['og:image:alt', shareAlt]
     ].map(([property, value]) => '<meta property="' + property + '" content="' + escape(value) + '">').join('\n') +
       '\n<meta name="twitter:card" content="summary_large_image">\n';
     return '<!doctype html>\n<html lang="' + language + '">\n<head>\n' +
       '<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">\n' +
       '<title>' + escape(title) + '</title><meta name="description" content="' + escape(description) + '">\n' +
-      socialPreview + '<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#0b1642">\n' +
+      socialPreview + '<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#fbf9f3">\n' +
       '<link rel="icon" href="' + assets + 'compass-icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="' + assets + 'apple-touch-icon.png">\n' +
       '<link rel="canonical" href="' + t(english, spanish) + '"><link rel="alternate" hreflang="en" href="' + english + '"><link rel="alternate" hreflang="es" href="' + spanish + '">\n' +
-      '<link rel="preload" as="font" type="font/woff2" crossorigin href="' + assets + 'type/jost-latin.woff2"><link rel="preload" as="font" type="font/woff2" crossorigin href="' + assets + 'type/figtree-latin.woff2">\n' +
+      '<link rel="preload" as="font" type="font/woff2" crossorigin href="' + assets + 'type/baskervville-latin.woff2"><link rel="preload" as="font" type="font/woff2" crossorigin href="' + assets + 'type/figtree-latin.woff2">\n' +
       '<link rel="stylesheet" href="' + assets + 'editorial.css?v=6"><link rel="stylesheet" href="' + assets + 'navigation.css?v=1">' +
-      (['work', identityStudy.slug].includes(slug) ? '<link rel="stylesheet" href="' + assets + 'specimen.css?v=1">' : '') +
-      (['index', 'work'].includes(slug) ? '<link rel="stylesheet" href="' + assets + 'reel-shelf.css?v=1"><script defer src="' + assets + 'reel-shelf.js?v=1"></script>' : '') +
+      (slug === identityStudy.slug ? '<link rel="stylesheet" href="' + assets + 'specimen.css?v=1">' : '') +
+      (slug === 'index' ? '<link rel="stylesheet" href="' + assets + 'reel-shelf.css?v=1"><script defer src="' + assets + 'reel-shelf.js?v=1"></script>' : '') +
+      ((slug === 'work' || edition.some(item => item.slug === slug)) ? '<link rel="stylesheet" href="' + assets + 'concepts.css"><link rel="stylesheet" href="' + assets + 'additional.css">' : '') +
+      '<link rel="stylesheet" href="' + assets + 'edition.css">' +
+      (family ? '<link rel="stylesheet" href="' + assets + 'service-detail.css?v=1">' : '') +
+      (['services', 'contact', 'about'].includes(slug) ? '<link rel="stylesheet" href="' + assets + 'interiors.css">' : '') +
+      (slug === 'index' ? '<script defer src="' + assets + 'edition.js"></script>' : '') +
       '<script defer src="' + assets + 'editorial.js?v=3"></script><script defer src="' + assets + 'navigation.js?v=1"></script>\n' +
       '</head><body>\n<a class="skip" href="#main">' + t('Skip to content', 'Ir al contenido') + '</a>\n' +
-      renderNavigation({ es, slug, active, contactPath, logo, toggle }) + '\n<main id="main">' + body + '</main>\n' +
+      renderNavigation({ es, slug, active, contactPath, logo: logo('compass-logo-ink.webp'), toggle }) + '\n<main id="main">' + body + '</main>\n' +
       '<footer class="signature"><div class="wrap">' +
-      (showInvitation ? '<div class="footer-call"><h2>' + t('Talk with Sandra at Compass.', 'Habla con Sandra en Compass.') + '</h2>' +
-      '<a class="button gold" href="' + contactPath + '">' + t('Send a project brief', 'Cuéntanos tu proyecto') + '</a></div>' : '') +
-      '<div class="footer-links"><a class="wordmark" href="index.html">' + logo + '</a>' +
+      (showInvitation ? '<div class="footer-call"><h2>' + t('What are you working on?', '¿Qué tienes en mente?') + '</h2>' +
+      '<a class="button gold" href="' + contactPath + '">' + t('Talk to Sandra', 'Habla con Sandra') + '</a></div>' : '') +
+      '<div class="footer-links"><a class="wordmark" href="index.html">' + logo('compass-logo.webp') + '</a>' +
       '<div><a href="mailto:sandra@compassmedia.io">sandra@compassmedia.io</a><a href="tel:+15129004053">512-900-4053</a></div>' +
       '<div><a href="' + social + '">Instagram</a><a href="https://www.facebook.com/compassmediadigital">Facebook</a></div></div>' +
       '<details class="footer-services"><summary>' + t('Browse our services', 'Explora nuestros servicios') + '</summary><ul>' +
@@ -78,22 +85,6 @@ function buildLanguage(es) {
   const save = (slug, title, desc, body, active) => writeFileSync(new URL(slug + '.html', root), shell(slug, title, desc, body, active), 'utf8');
   const heading = (title, description, before = '') =>
     '<header class="wrap interior-head">' + before + '<h1>' + title + '</h1>' + (description ? '<p class="lead">' + description + '</p>' : '') + '</header>';
-  const selected = (items, level, className = '') => '<div class="project-grid ' + className + '">' + items.map((p) => {
-    const copy = p[language];
-    const cover = p === identityStudy ? renderSpecimenCover({ es }) : picture(p.cover, copy.alt);
-    return '<article class="project"><a href="' + p.slug + '.html">' + cover +
-      '<div class="project-caption"><h' + level + '>' + escape(copy.name) + '</h' + level + '>' +
-      '<span class="project-label">' + escape(copy.category) + '</span></div></a></article>';
-  }).join('') + '</div>';
-
-  const serviceRows = (expanded = false) => {
-    const tag = expanded ? 'h2' : 'h3';
-    return '<div class="service-list">' + services.map(({slug, [language]: [name, desc, items]}) =>
-      '<article><' + tag + '>' + link(slug, escape(name)) + '</' + tag + '><p>' + escape(desc) + '</p>' +
-      (expanded ? '<ul>' + items.map((item) => '<li>' + link(item, escape(serviceNames[item][es ? 1 : 0])) + '</li>').join('') + '</ul>' : '') +
-      '</article>').join('') + '</div>';
-  };
-
   const description = t(
     'Compass Media is an Austin creative agency for brand identity, campaign films, websites, and paid media.',
     'Compass Media es una agencia creativa en Austin que diseña identidades, produce videos y desarrolla sitios web y campañas publicitarias.'
@@ -115,30 +106,8 @@ function buildLanguage(es) {
     ['studio-on-location', 'on-location', t('On location', 'En rodaje'), t('A camera, a tripod and a softbox on location with the Compass crew. A silent excerpt from the November shoot.', 'Cámara, trípode y caja de luz durante un rodaje del equipo de Compass. Fragmento sin sonido de la sesión de noviembre.')]
   ];
 
-  const homeServices = [
-    ['social-content', t('Social media & content', 'Redes sociales y contenido'),
-      t('Shoot days, short-form video and a publishing calendar for your channels.', 'Sesiones de producción, videos cortos y un calendario de publicaciones para tus canales.')],
-    ['brand-web', t('Brand identity & websites', 'Identidad de marca y sitios web'),
-      t('A visual identity, a working design guide and a website built around your offer.', 'Una identidad visual, una guía para tu equipo y un sitio web que presenta lo que ofreces.')],
-    ['ads-video', t('Paid campaigns', 'Campañas publicitarias'),
-      t('Ad creative, Google and Meta placements, and landing pages for the people who click.', 'Piezas creativas, anuncios en Google y Meta y páginas de destino para quienes hacen clic.')]
-  ];
-  save('index', t('Compass Media | Social Media & Brand Films in Austin', 'Compass Media | Redes sociales y videos de marca en Austin'), description,
-    '<section class="agency-cover"><div class="cover-layout"><div class="cover-copy"><p class="cover-location">' +
-    t('Creative agency in Austin, Texas', 'Agencia creativa en Austin, Texas') + '</p><h1>' +
-    t('Social campaigns<br><span>&amp;</span> brand films.', 'Campañas en redes<br><span>y</span> videos de marca.') + '</h1><p class="cover-intro">' +
-    t('We plan shoots around your launch calendar, edit the footage for each channel and manage your ads on Google and Meta.',
-      'Planificamos el rodaje según tus fechas de lanzamiento, editamos el video para cada canal y gestionamos tus anuncios en Google y Meta.') +
-    '</p><a class="cover-action" href="#studio-reels"><span class="cover-play" aria-hidden="true"></span>' +
-    t('Watch our reels', 'Ver nuestros reels') + '</a></div><figure class="cover-image">' +
-    photo('compass-shoot-portrait.webp', t('A woman smiles beside a Compass camera operator as they review a shot.',
-      'Una mujer sonríe junto al camarógrafo de Compass mientras revisan una toma.'), true) +
-    '</figure></div></section>' +
-    renderReelShelf({ es, assets, reels }) +
-    '<section class="wrap capabilities-brief"><div><h2>' + t('What we do', 'Qué hacemos') + '</h2>' +
-    link('services', t('Explore our services', 'Ver todos los servicios'), 'line-link') + '</div><div class="capability-rows">' +
-    homeServices.map(([slug, title, text]) => '<article><h3>' + link(slug, escape(title)) + '</h3><p>' + escape(text) + '</p></article>').join('') +
-    '</div></section>' + renderServiceQuote({ es }));
+  save('index', t('Compass Media | The Austin Edit', 'Compass Media | Edición Austin'), description,
+    renderEditionHome({ es, assets, shelf: renderReelShelf({ es, assets, reels }) }));
 
   save('notes', notesTitle + ' | Compass Media', notesIntro[language],
     '<section class="wrap notes-index">' + '<div class="collection-head"><h1>' + notesTitle + '</h1><p class="lead">' +
@@ -164,14 +133,32 @@ function buildLanguage(es) {
   const film = (file, label) => '<video controls playsinline preload="none" aria-label="' + escape(label) + '" poster="' + assets + file +
     (file === 'studio-on-location' ? '.webp' : '.jpg') + '"><source src="' + assets + file + (file === 'reel-strategy' ? '.mp4?v=2' : '.mp4') + '" type="video/mp4"></video>';
 
-  const workIntro = t('Studio reels, logo designs from the Compass archive and three self-initiated design studies.',
-    'Reels del estudio, logotipos del archivo de Compass y tres estudios de diseño de iniciativa propia.');
-  save('work', t('Films & Design | Compass Media', 'Videos y diseño | Compass Media'), workIntro,
-    '<header class="wrap collection-head"><h1>' + t('Films & design', 'Videos y diseño') + '</h1><p class="lead">' +
-    workIntro + '</p></header>' + renderReelShelf({ es, assets, reels, portfolioLink:false }) + renderArchive({ es, assets }) +
-    '<section class="concept-collection"><div class="wrap portfolio"><h2>' + t('Design studies', 'Estudios de diseño') + '</h2><p>' +
-    t('Three studio concepts in identity, product and outdoor advertising.', 'Tres conceptos de estudio sobre identidad, producto y publicidad exterior.') +
-    '</p>' + selected([identityStudy, ...projects.filter((p) => p !== identityStudy)], 3) + '</div></section>');
+  save('work', t('The Concept Portfolio | Compass Media', 'Portafolio de conceptos | Compass Media'),
+    t('Explore six independent campaign concepts set in Austin, from fashion and food to retail film.',
+      'Explora seis conceptos de campaña independientes ambientados en Austin, desde moda y gastronomía hasta video para comercios.'),
+    renderEditionWork({ es, assets }));
+
+  for (const concept of edition) {
+    const copy = concept[language];
+    const render = additionalConcepts.includes(concept) ? renderAdditional : renderConcept;
+    save(concept.slug, concept.brand + ' · ' + copy.title + ' | Compass Media', copy.teaser,
+      render({ concept, es, assets }) + conceptNext(concept, es), 'work');
+  }
+
+  const locationFilm = reels.find(([file]) => file === 'studio-on-location');
+  save('films', t('Studio Films | Compass Media', 'Videos del estudio | Compass Media'),
+    t('Watch footage from a Compass shoot in Austin and discover three short studio films.', 'Mira un rodaje de Compass en Austin y explora tres videos cortos del estudio.'),
+    '<section class="ed-wrap ed-screen"><header class="ed-mast"><div class="ed-title"><p class="ed-kicker">' +
+      t('Compass Media production', 'Producción de Compass Media') + '</p><h1>' +
+      t('Studio <em>films.</em>', 'Videos del <em>estudio.</em>') + '</h1></div><div class="ed-deck"><p>' +
+      t('A look behind the camera on a Compass shoot, followed by three of our short films for the screen you hold in your hand.',
+        'Un vistazo detrás de la cámara en un rodaje de Compass y tres videos cortos pensados para la pantalla de tu teléfono.') +
+      '</p></div></header><figure class="ed-screen-feature">' + film(locationFilm[0], locationFilm[2]) +
+      '<figcaption>' + link(locationFilm[1], locationFilm[2], 'line-link') + '<span>' + t('Silent location footage', 'Rodaje sin sonido') +
+      '</span></figcaption></figure><ul class="ed-screen-list">' +
+      reels.filter(clip => clip !== locationFilm).map(([, slug, label, summary]) =>
+        '<li><a href="' + slug + '.html"><h2>' + escape(label) + '</h2><p>' + escape(summary) +
+        '</p><span aria-hidden="true">↗</span></a></li>').join('') + '</ul></section>');
 
   for (const [file, slug, label, summary] of reels) {
     const text = filmText[file];
@@ -179,8 +166,8 @@ function buildLanguage(es) {
       t('Read the on-screen text', 'Leer el texto en español') + '</summary><p>' + escape(text[language]) + '</p></details>' +
       '<a class="line-link film-original" href="' + text.source + '">' + t('Original reel on Instagram', 'Video original en Instagram') + '</a>' : '';
     save(slug, label + ' | Compass Media', summary,
-      '<article class="wrap film-detail' + (file === 'studio-on-location' ? ' wide-film' : '') + '"><div>' + link('work', t('Back to portfolio', 'Volver al portafolio'), 'line-link') +
-      '<h1>' + escape(label) + '</h1><p class="lead">' + summary + '</p>' + reading + '</div>' + film(file, label) + '</article>', 'work');
+      '<article class="wrap film-detail' + (file === 'studio-on-location' ? ' wide-film' : '') + '"><div>' + link('films', t('All studio films', 'Todos los videos'), 'line-link') +
+      '<h1>' + escape(label) + '</h1><p class="lead">' + summary + '</p>' + reading + '</div>' + film(file, label) + '</article>', 'films');
   }
 
   for (const [index, p] of projects.entries()) {
@@ -202,20 +189,20 @@ function buildLanguage(es) {
       link(next.slug, escape(next[language].name), 'line-link') + '</div></article>', 'work');
   }
 
+  const interior = page => renderInterior({ page, es, assets, link: slug => slug + '.html' });
   const servicesIntro = t('Brand design, content production, and digital campaigns. Choose a starting point for your next brief.',
     'Diseño de marca, producción de contenido y campañas digitales. Encuentra un punto de partida para tu próximo proyecto.');
   save('services', t('Creative & Marketing Services | Compass Media', 'Servicios creativos y de marketing | Compass Media'), servicesIntro,
-    heading(t('Creative services', 'Servicios creativos'), servicesIntro) +
-    '<div class="wrap service-index">' + serviceRows(true) + '</div>' + renderServiceQuote({ es }));
+    interior('services'));
 
   const aboutIntro = t('Founded in Austin in 2017, Compass Media is a women-led studio with a team spanning brand design, production, and media planning.',
     'Compass Media nació en Austin en 2017. Somos un estudio liderado por mujeres que reúne diseño de marca, producción y planificación de medios.');
   save('about', t('The Austin Studio | Compass Media', 'El estudio en Austin | Compass Media'), aboutIntro,
-    renderStudio({ es, assets }));
+    interior('studio'));
 
   save('contact', t('Start a Project | Compass Media', 'Inicia un proyecto | Compass Media'),
     t('Tell the Austin studio about your brand, content, or campaign brief.', 'Cuéntale al estudio en Austin tu idea de marca, contenido o campaña.'),
-    renderInquiry({ es, assets, services }));
+    interior('contact'));
 
   writeLegacyPages({ es, root, site, save, heading, link });
   writePortfolioWorksheet({ es, assets, save });

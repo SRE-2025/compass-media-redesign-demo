@@ -2,7 +2,7 @@ function escape(value) {
   return String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 }
 
-export function renderReelShelf({ es, assets, reels, portfolioLink = true }) {
+export function renderReelShelf({ es, assets, reels, showIndex = true }) {
   const heading = es ? 'Reels del estudio' : 'Studio reels';
   const clips = reels.map(([file, slug, label, description]) => {
     const landscape = file === 'studio-on-location';
@@ -24,8 +24,8 @@ export function renderReelShelf({ es, assets, reels, portfolioLink = true }) {
   return `<section id="studio-reels" class="studio-reel-shelf" aria-labelledby="shelf-heading" data-reel-shelf>
     <div class="shelf-inner">
       <div class="shelf-head">
-        <h2 id="shelf-heading">${heading}</h2>${portfolioLink ? `
-        <a class="shelf-portfolio" href="work.html">${es ? 'Ver portafolio' : 'View portfolio'}</a>` : ''}
+        <h2 id="shelf-heading">${heading}</h2>${showIndex ? `
+        <a class="shelf-portfolio" href="films.html">${es ? 'Ver todos los videos' : 'All studio films'}</a>` : ''}
         <div class="shelf-arrows" hidden>
           <button type="button" data-direction="-1" aria-controls="shelf-films" aria-label="${es ? 'Video anterior' : 'Previous reel'}"><span aria-hidden="true">←</span></button>
           <button type="button" data-direction="1" aria-controls="shelf-films" aria-label="${es ? 'Siguiente video' : 'Next reel'}"><span aria-hidden="true">→</span></button>

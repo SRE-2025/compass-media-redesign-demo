@@ -15,11 +15,12 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+  package:
     runs-on: ubuntu-latest
+    outputs:
+      artifact_name: ${{ env.ARTIFACT_NAME }}
+    env:
+      ARTIFACT_NAME: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
     steps:
       - name: Check out the website
         uses: actions/checkout@v4
@@ -31,7 +32,17 @@ jobs:
         uses: actions/upload-pages-artifact@v3
         with:
           path: dist
+          name: ${{ env.ARTIFACT_NAME }}
 
+  deploy:
+    needs: package
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - name: Publish the demo
         id: deployment
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: ${{ needs.package.outputs.artifact_name }}
